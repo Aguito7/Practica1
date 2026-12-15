@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Una galería personal para guardar y compartir tus momentos favoritos.">
+  <title>Instantes — una galería personal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f6f2;
+      --ink: #292b27;
+      --muted: #777a72;
+      --line: #e8e6df;
+      --green: #52634d;
+      --green-dark: #3f4e3b;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 22px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid #c9cbbf;
+      border-radius: 50%;
+      color: var(--green);
+      font-family: sans-serif;
+      font-size: 15px;
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 66px 0 42px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 600px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(42px, 6vw, 68px);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.03;
+    }
+
+    .intro-copy {
+      max-width: 290px;
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 19px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .filter:hover { color: var(--ink); }
+    .filter[aria-pressed="true"] { background: #e8e9e1; color: var(--green-dark); }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search {
+      width: 176px;
+      padding: 9px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .search:focus { border-bottom-color: var(--green); }
+    .search::placeholder { color: #999b93; }
+
+    .add-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .add-button:hover { transform: translateY(-1px); background: var(--green-dark); }
+    .add-button:focus-visible, .filter:focus-visible, .photo-button:focus-visible, .close-button:focus-visible {
+      outline: 2px solid #819177;
+      outline-offset: 3px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px 22px;
+      padding: 30px 0 74px;
+    }
+
+    .photo-card { min-width: 0; }
+
+    .photo-button {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      padding: 0;
+      border: 0;
+      background: #e8e6df;
+      cursor: zoom-in;
+      text-align: left;
+    }
+
+    .photo-button img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.16;
+      object-fit: cover;
+      transition: transform .45s ease;
+    }
+
+    .photo-button:hover img { transform: scale(1.035); }
+
+    .photo-info {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .photo-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    .photo-category {
+      flex: 0 0 auto;
+      padding-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 70px 20px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 400;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 0 26px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .lightbox[hidden] { display: none; }
+
+    .lightbox {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: rgb(24 26 23 / 92%);
+    }
+
+    .lightbox img {
+      display: block;
+      max-width: min(100%, 1100px);
+      max-height: 76vh;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      margin: 14px 0 0;
+      color: #f7f6f2;
+      font-family: var(--serif);
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .lightbox-content { max-width: 100%; }
+
+    .close-button {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgb(255 255 255 / 35%);
+      border-radius: 50%;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 36px, 600px); }
+      .intro { align-items: start; flex-direction: column; gap: 18px; padding: 52px 0 30px; }
+      .intro-copy { max-width: 420px; }
+      .toolbar { align-items: stretch; flex-direction: column; gap: 13px; }
+      .toolbar-actions { justify-content: space-between; }
+      .search { flex: 1; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 15px; }
+      .photo-info { flex-direction: column; gap: 5px; }
+    }
+
+    @media (max-width: 430px) {
+      .page { width: calc(100% - 30px); }
+      .topbar { min-height: 66px; }
+      .top-note { font-size: 11px; }
+      .filter { padding: 8px 11px; }
+      .gallery { gap: 22px 11px; }
+      .photo-title { font-size: 15px; }
+      .photo-category { font-size: 10px; }
+      .footer { flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page topbar">
+    <a class="brand" href="#" aria-label="Instantes, inicio">
+      <span class="brand-mark" aria-hidden="true">i</span>
+      instantes
+    </a>
+    <span class="top-note">Una colección de momentos</span>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Mi álbum visual</p>
+        <h1 id="page-title">Un lugar para<br>volver a mirar.</h1>
+      </div>
+      <p class="intro-copy">Pequeños recuerdos, grandes paisajes y momentos que merecen quedarse un poco más.</p>
+    </section>
+
+    <section aria-label="Galería de fotos">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filtrar fotos">
+          <button class="filter" type="button" data-filter="Todas" aria-pressed="true">Todo</button>
+          <button class="filter" type="button" data-filter="Naturaleza" aria-pressed="false">Naturaleza</button>
+          <button class="filter" type="button" data-filter="Viajes" aria-pressed="false">Viajes</button>
+          <button class="filter" type="button" data-filter="Retratos" aria-pressed="false">Retratos</button>
+          <button class="filter" type="button" data-filter="Mis fotos" aria-pressed="false">Mis fotos</button>
+        </div>
+        <div class="toolbar-actions">
+          <input class="search" id="search" type="search" placeholder="Buscar una foto..." aria-label="Buscar una foto">
+          <button class="add-button" id="add-photos" type="button">
+            <span aria-hidden="true">＋</span> Añadir fotos
+          </button>
+          <input id="file-picker" type="file" accept="image/*" multiple hidden>
+        </div>
+      </div>
+
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="page footer">
+    <span>Instantes — tu espacio para recordar.</span>
+    <span id="photo-count"></span>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+    <button class="close-button" id="close-lightbox" type="button" aria-label="Cerrar foto">×</button>
+    <div class="lightbox-content">
+      <img id="lightbox-image" alt="">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    const photos = [
+      { title: "La calma del bosque", category: "Naturaleza", src: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85", alt: "Sendero entre árboles altos en el bosque" },
+      { title: "Mañana junto al mar", category: "Viajes", src: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85", alt: "Olas suaves rompiendo en la orilla" },
+      { title: "Luz de tarde", category: "Retratos", src: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85", alt: "Retrato de una mujer con luz natural" },
+      { title: "Donde empieza el camino", category: "Viajes", src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85", alt: "Montañas bajo un cielo despejado" },
+      { title: "Un rincón tranquilo", category: "Naturaleza", src: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85", alt: "Pradera bañada por la luz del amanecer" },
+      { title: "Días sin prisa", category: "Viajes", src: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85", alt: "Casa junto a un lago rodeado de montañas" },
+      { title: "Entre flores", category: "Naturaleza", src: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85", alt: "Flores silvestres iluminadas por el sol" },
+      { title: "Una mirada", category: "Retratos", src: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=85", alt: "Retrato de una persona al aire libre" },
+      { title: "Al otro lado", category: "Viajes", src: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=85", alt: "Cumbre de una montaña bajo las estrellas" }
+    ];
+
+    const gallery = document.querySelector("#gallery");
+    const search = document.querySelector("#search");
+    const photoCount = document.querySelector("#photo-count");
+    const filePicker = document.querySelector("#file-picker");
+    const lightbox = document.querySelector("#lightbox");
+    const lightboxImage = document.querySelector("#lightbox-image");
+    const lightboxCaption = document.querySelector("#lightbox-caption");
+    let activeFilter = "Todas";
+    let lastFocusedElement = null;
+
+    function renderGallery() {
+      const query = search.value.trim().toLocaleLowerCase("es");
+      const visiblePhotos = photos.filter((photo) => {
+        const matchesFilter = activeFilter === "Todas"
+          || (activeFilter === "Mis fotos" ? photo.isUserPhoto : photo.category === activeFilter);
+        const matchesSearch = `${photo.title} ${photo.category}`.toLocaleLowerCase("es").includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      gallery.replaceChildren();
+      photoCount.textContent = `${photos.length} ${photos.length === 1 ? "foto" : "fotos"}`;
+
+      if (visiblePhotos.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const heading = document.createElement("strong");
+        heading.textContent = photos.length === 0 ? "Tu galería empieza aquí" : "No encontramos fotos";
+        const message = document.createElement("span");
+        message.textContent = photos.length === 0
+          ? "Añade imágenes desde tu dispositivo para crear tu colección."
+          : "Prueba con otra búsqueda o cambia el filtro.";
+        empty.append(heading, message);
+        gallery.append(empty);
+        return;
+      }
+
+      visiblePhotos.forEach((photo) => {
+        const card = document.createElement("article");
+        card.className = "photo-card";
+        const openButton = document.createElement("button");
+        openButton.className = "photo-button";
+        openButton.type = "button";
+        openButton.setAttribute("aria-label", `Ampliar foto: ${photo.title}`);
+        const image = document.createElement("img");
+        image.src = photo.src;
+        image.alt = photo.alt;
+        image.loading = "lazy";
+        image.decoding = "async";
+        openButton.append(image);
+        openButton.addEventListener("click", () => openLightbox(photo, openButton));
+
+        const info = document.createElement("div");
+        info.className = "photo-info";
+        const title = document.createElement("h2");
+        title.className = "photo-title";
+        title.textContent = photo.title;
+        const category = document.createElement("span");
+        category.className = "photo-category";
+        category.textContent = photo.category;
+        info.append(title, category);
+        card.append(openButton, info);
+        gallery.append(card);
+      });
+    }
+
+    function openLightbox(photo, trigger) {
+      lastFocusedElement = trigger;
+      lightboxImage.src = photo.src;
+      lightboxImage.alt = photo.alt;
+      lightboxCaption.textContent = photo.title;
+      lightbox.hidden = false;
+      document.querySelector("#close-lightbox").focus();
+    }
+
+    function closeLightbox() {
+      lightbox.hidden = true;
+      lightboxImage.removeAttribute("src");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    document.querySelectorAll(".filter").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll(".filter").forEach((filterButton) => {
+          filterButton.setAttribute("aria-pressed", String(filterButton === button));
+        });
+        renderGallery();
+      });
+    });
+
+    search.addEventListener("input", renderGallery);
+    document.querySelector("#add-photos").addEventListener("click", () => filePicker.click());
+    filePicker.addEventListener("change", () => {
+      const files = Array.from(filePicker.files || []).filter((file) => file.type.startsWith("image/"));
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          if (typeof reader.result !== "string") return;
+          photos.unshift({
+            title: file.name.replace(/\.[^.]+$/, "") || "Foto nueva",
+            category: "Mis fotos",
+            src: reader.result,
+            alt: file.name || "Foto añadida por el usuario",
+            isUserPhoto: true
+          });
+          renderGallery();
+        });
+        reader.readAsDataURL(file);
+      });
+      filePicker.value = "";
+    });
+
+    document.querySelector("#close-lightbox").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !lightbox.hidden) closeLightbox();
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
