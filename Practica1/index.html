@@ -378,17 +378,7 @@
   </div>
 
   <script>
-    const photos = [
-      { title: "La calma del bosque", category: "Naturaleza", src: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85", alt: "Sendero entre árboles altos en el bosque" },
-      { title: "Mañana junto al mar", category: "Viajes", src: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85", alt: "Olas suaves rompiendo en la orilla" },
-      { title: "Luz de tarde", category: "Retratos", src: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85", alt: "Retrato de una mujer con luz natural" },
-      { title: "Donde empieza el camino", category: "Viajes", src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85", alt: "Montañas bajo un cielo despejado" },
-      { title: "Un rincón tranquilo", category: "Naturaleza", src: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85", alt: "Pradera bañada por la luz del amanecer" },
-      { title: "Días sin prisa", category: "Viajes", src: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85", alt: "Casa junto a un lago rodeado de montañas" },
-      { title: "Entre flores", category: "Naturaleza", src: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85", alt: "Flores silvestres iluminadas por el sol" },
-      { title: "Una mirada", category: "Retratos", src: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=85", alt: "Retrato de una persona al aire libre" },
-      { title: "Al otro lado", category: "Viajes", src: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=85", alt: "Cumbre de una montaña bajo las estrellas" }
-    ];
+    const photos = [];
 
     const gallery = document.querySelector("#gallery");
     const search = document.querySelector("#search");
@@ -412,19 +402,27 @@
       gallery.replaceChildren();
       photoCount.textContent = `${photos.length} ${photos.length === 1 ? "foto" : "fotos"}`;
 
-      if (visiblePhotos.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        const heading = document.createElement("strong");
-        heading.textContent = photos.length === 0 ? "Tu galería empieza aquí" : "No encontramos fotos";
-        const message = document.createElement("span");
-        message.textContent = photos.length === 0
-          ? "Añade imágenes desde tu dispositivo para crear tu colección."
-          : "Prueba con otra búsqueda o cambia el filtro.";
-        empty.append(heading, message);
-        gallery.append(empty);
-        return;
-      }
+     if (visiblePhotos.length === 0) {
+  const empty = document.createElement("div");
+  empty.className = "empty-state";
+
+  const heading = document.createElement("strong");
+  const message = document.createElement("span");
+
+  if (search.value.trim()) {
+    heading.textContent = "No encontramos fotos";
+    message.textContent = "Prueba con otra búsqueda o cambia el filtro.";
+  } else {
+    const category = activeFilter === "Todas" ? "Todo" : activeFilter;
+    heading.textContent = "Todavía no hay fotos cargadas";
+    message.textContent =
+      `Todavía no hay fotos cargadas en la categoría ${category}. Añade imágenes desde tu dispositivo para crear tu colección.`;
+  }
+
+  empty.append(heading, message);
+  gallery.append(empty);
+  return;
+}
 
       visiblePhotos.forEach((photo) => {
         const card = document.createElement("article");
